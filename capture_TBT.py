@@ -2,9 +2,15 @@ from tango import AttributeProxy, DeviceProxy
 import h5py
 import time
 import datetime
+import argparse
 
-prefix = 'BBA2'
-N = 2
+parser = argparse.ArgumentParser()
+parser.add_argument("--prefix", nargs="?", type=str, default='BBA')
+parser.add_argument("--N", nargs="?", type=int, default=2)
+args = parser.parse_args()
+
+prefix = args.prefix
+N = args.N
 
 HTBT = AttributeProxy('srdiag/bpm/all/All_TBT_HPosition')
 VTBT = AttributeProxy('srdiag/bpm/all/All_TBT_VPosition')
