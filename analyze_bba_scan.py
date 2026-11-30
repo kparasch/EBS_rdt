@@ -8,6 +8,10 @@ beta_model = json.load(open('beta_functions.json','r'))
 
 prefix = 'BBA2'
 folder = 'data'
+ihcorr = 177
+ivcorr = 196
+isext = 180
+k2nl_threshold = 15.5
 def find_frev(filename):
     myfile = h5py.File(filename, "r")
     h_tbt = myfile["H"][:,:-10]
@@ -49,6 +53,9 @@ def analyze(filename="data/tbt_BBA2_20261026_004336_0.h5", frev=1):
     angle1 = np.angle(h10[0])
     h10 *= np.exp(-1.j*angle1)
     v10 *= np.exp(-1.j*angle1)
+    angle2 = np.angle(v01[0])
+    h01 *= np.exp(-1.j*angle2)
+    v01 *= np.exp(-1.j*angle2)
 
     mean_x = np.mean(h_tbt, axis=1)
     mean_y = np.mean(v_tbt, axis=1)
@@ -62,8 +69,8 @@ def analyze(filename="data/tbt_BBA2_20261026_004336_0.h5", frev=1):
     action_y_estimate = np.nanmean(v01**2/bety_model) / 2.
     bety_est = v01**2 / action_y_estimate / 2.
 
-    k0sl = myfile['v_corr'][()]
-    k2nl = myfile['sextupole'][()]
+    k0sl = myfile['vcorr_str'][ivcorr]
+    k2nl = myfile['sext_str'][isext]
     myfile.close()
     return f, k0sl, k2nl, fxy, fyx, mean_x, mean_y, betx_est, bety_est
 
@@ -107,7 +114,7 @@ for ff in files:
         betx_data["down"][k0sl_str] = []
         bety_data["down"][k0sl_str] = []
 
-    if k2nl > 15.5:
+    if k2nl > k2nl_threshold:
         k0sl_data["up"][k0sl_str].append(k0sl)
         k2nl_data["up"][k0sl_str].append(k2nl)
         f_data["up"][k0sl_str].append(f)
