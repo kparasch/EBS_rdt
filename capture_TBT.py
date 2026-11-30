@@ -33,7 +33,7 @@ OCT_str = AttributeProxy('srmag/m-o/all/Strengths')
 VCORR = AttributeProxy('srmag/vst-sd1/c19-e/Strength')
 HCORR = AttributeProxy('srmag/hst-sf2/c23-e/Strength')
 ONESEXT = AttributeProxy('srmag/m-sf2/c21-a/Strength')
-
+RFFREQ = AttributeProxy('sy/ms/1/Frequency')
 BPM_DEV = DeviceProxy('srdiag/bpm/aclock')
 
 SHAKER_H.On()
@@ -60,6 +60,7 @@ for ii in range(N):
     v_amp = SHAKER_V_AMP.read().value
     v_freq = SHAKER_V_FREQ.read().value
     trig = TriggerCounter.read().value
+    rf_freq = RFFREQ.read().value
     tbt_h = HTBT.read().value
     tbt_v = VTBT.read().value
     sext_strength = SEXT.Strengths
@@ -106,6 +107,7 @@ for ii in range(N):
         f.create_dataset("v_amp", data=v_amp, dtype="f8")
         f.create_dataset("h_freq", data=h_freq, dtype="f8")
         f.create_dataset("v_freq", data=v_freq, dtype="f8")
+        f.create_dataset("rf_freq", data=rf_freq, dtype="f8")
         f.create_dataset("trigger_counter", data=trig, dtype="f8")
         f.create_dataset("current", data=current, dtype="f8")
         f.create_dataset("sext_str", data=sext_str, dtype="f8")
