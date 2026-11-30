@@ -3,6 +3,7 @@ import h5py
 import time
 import datetime
 import argparse
+import numpy as np
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--prefix", nargs="?", type=str, default='BBA')
@@ -30,11 +31,16 @@ SEXT_corr = AttributeProxy('srmag/m-s/all/CorrectionStrengths')
 SEXT_str = AttributeProxy('srmag/m-s/all/Strengths')
 OCT_corr = AttributeProxy('srmag/m-o/all/CorrectionStrengths')
 OCT_str = AttributeProxy('srmag/m-o/all/Strengths')
-VCORR = AttributeProxy('srmag/vst-sd1/c19-e/Strength')
-HCORR = AttributeProxy('srmag/hst-sf2/c23-e/Strength')
-ONESEXT = AttributeProxy('srmag/m-sf2/c21-a/Strength')
+# VCORR = AttributeProxy('srmag/vst-sd1/c19-e/Strength')
+# HCORR = AttributeProxy('srmag/hst-sf2/c23-e/Strength')
+# ONESEXT = AttributeProxy('srmag/m-sf2/c21-a/Strength')
+
 RFFREQ = AttributeProxy('sy/ms/1/Frequency')
 BPM_DEV = DeviceProxy('srdiag/bpm/aclock')
+
+HCORR_str = AttributeProxy('srmag/hst/all/Strengths')
+VCORR_str = AttributeProxy('srmag/vst/all/Strengths')
+SKEW_str = AttributeProxy('srmag/sqp/all/Strengths')
 
 SHAKER_H.On()
 SHAKER_V.On()
@@ -63,24 +69,28 @@ for ii in range(N):
     rf_freq = RFFREQ.read().value
     tbt_h = HTBT.read().value
     tbt_v = VTBT.read().value
-    sext_strength = SEXT.Strengths
+    #sext_strength = SEXT.Strengths
     current = CURRENT.read().value
     tbt_buf = TBT_buffer_size.read().value
     n_bpm = int(len(tbt_h)/tbt_buf)
-    h_corr = HCORR.read().w_value
-    v_corr = VCORR.read().w_value
-    sextupole = ONESEXT.read().w_value
+    #h_corr = HCORR.read().w_value
+    #v_corr = VCORR.read().w_value
+    #sextupole = ONESEXT.read().w_value
     sext_corr = SEXT_corr.read().w_value
-    sext_str = SEXT_str.read().w_value
+    sext_str = SEXT_str.read().value
     oct_corr = OCT_corr.read().w_value
     oct_str = OCT_str.read().w_value
+    skew_str = SKEW_str.read().w_value
+    hcorr_str = HCORR_str.read().w_value
+    vcorr_str = VCORR_str.read().w_value
     tbt_s = TBT_SUM.read().value
 
     tbt_s = tbt_s.reshape(n_bpm, tbt_buf)
     tbt_h = tbt_h.reshape(n_bpm, tbt_buf)
     tbt_v = tbt_v.reshape(n_bpm, tbt_buf)
 
-    print(h_corr, v_corr, sextupole)
+    print(np.std(hcorr_str), np.std(vcorr_str), np.std(skew_str), np.std(sext_str), np.std(oct_str), rf_freq)
+    #print(h_corr, v_corr, sextupole)
     print(f"Shape of arrays: {tbt_s.shape}, {tbt_h.shape}, {tbt_v.shape}")
     print(f"Horizontal shaker amp: {h_amp}, {h_freq}")
     print(f"Vertical shaker amp: {v_amp}, {v_freq}")
@@ -114,9 +124,13 @@ for ii in range(N):
         f.create_dataset("sext_corr", data=sext_corr, dtype="f8")
         f.create_dataset("oct_str", data=oct_str, dtype="f8")
         f.create_dataset("oct_corr", data=oct_corr, dtype="f8")
-        f.create_dataset("h_corr", data=h_corr, dtype="f8")
-        f.create_dataset("v_corr", data=v_corr, dtype="f8")
-        f.create_dataset("sextupole", data=sextupole, dtype="f8")
+        f.create_dataset("hcorr_str", data=hcorr_str, dtype="f8")
+        f.create_dataset("vcorr_str", data=vcorr_str, dtype="f8")
+        f.create_dataset("skew_str", data=skew_str, dtype="f8")
+
+        # f.create_dataset("h_corr", data=h_corr, dtype="f8")
+        # f.create_dataset("v_corr", data=v_corr, dtype="f8")
+        # f.create_dataset("sextupole", data=sextupole, dtype="f8")
 
 SHAKER_H.Off()
 SHAKER_V.Off()
