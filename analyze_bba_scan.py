@@ -1,7 +1,6 @@
 import h5py
 import matplotlib.pyplot as plt
 import numpy as np
-import nafflib
 import os
 import json
 beta_model = json.load(open('beta_functions.json','r'))
@@ -11,23 +10,7 @@ folder = 'data'
 ihcorr = 177
 ivcorr = 196
 isext = 180
-k2nl_threshold = 15.5
-def find_frev(filename):
-    myfile = h5py.File(filename, "r")
-    h_tbt = myfile["H"][:,:-10]
-    #v_tbt = myfile["V"][:,:-10]
-    h_freq = myfile["h_freq"][()]
-    #v_freq = myfile["v_freq"][()]
-    myfile.close()
-    n_bpm = h_tbt.shape[0]
-    qx = np.zeros(n_bpm)
-    for ii in range(n_bpm):
-        qx[ii] = nafflib.tune(h_tbt[ii]-np.mean(h_tbt[ii]))
-        print(ii, qx[ii])
-    print(np.mean(qx), np.std(qx))
-    qx_ac = np.mean(qx)
-    frev = h_freq/qx_ac
-    return frev
+k2nl_threshold = -10
 
 def dft(signal, frequency):
     return np.sum(signal*np.exp(-2.j*np.pi*np.arange(len(signal))*frequency))
